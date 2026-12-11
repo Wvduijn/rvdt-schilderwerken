@@ -8,8 +8,9 @@ import type { Tone } from '~/types/theme'
 
 /**
  * Hero — "De eerste laag". Motion moment 2: the scroll is the brush.
- * One coat of platinum lacquer covers a matte black panel; the last frame is the page colour,
- * so the film carries the site from dark to light.
+ * One coat of platinum lacquer covers a matte black panel, so the film carries the site from dark
+ * to light. The last frame keeps the lacquered wood behind the closing line; a soft fade at the
+ * bottom edge hands it over to the page colour of the next section.
  * Phases on one master timeline (0–1 = whole pin):
  *   zwart 0–.10 · de streek .10–.55 · dekking .55–.85 · platina .85–1
  */
@@ -42,6 +43,7 @@ const trust = ref<HTMLElement | null>(null)
 const actions = ref<HTMLElement | null>(null)
 const chip = ref<HTMLElement | null>(null)
 const closing = ref<HTMLElement | null>(null)
+const fade = ref<HTMLElement | null>(null)
 const cue = ref<HTMLElement | null>(null)
 const isStatic = ref(false)
 /** The header reads this: dark over the black panel, light once the coat covers the frame */
@@ -121,9 +123,12 @@ function buildPhases(tl: gsap.core.Timeline) {
   if (chipFill) tl.fromTo(chipFill, { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: ease.reveal }, 'dekking+=0.04')
   tl.to(chip.value, { autoAlpha: 0, y: -16, duration: 0.05 }, 'platina-=0.04')
 
+  // The bottom edge melts into the page colour, so the next section doesn't start on a hard cut
+  tl.fromTo(fade.value, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 'platina')
+
   // Platina — the frame is now the page colour; the closing line resolves on it
   if (closing.value) {
-    const split = SplitText.create(closing.value, { type: 'lines', mask: 'lines' })
+    const split = SplitText.create(closing.value, { type: 'lines', mask: 'lines', linesClass: 'hero-closing-line' })
     tl.set(closing.value, { autoAlpha: 1 }, 'platina')
       .from(split.lines, { yPercent: 110, duration: 0.08, stagger: 0.02, ease: ease.reveal }, 'platina+=0.01')
   }
@@ -184,6 +189,8 @@ onMounted(() => {
         <span class="eyebrow hero__chip-eyebrow">Eerste laag</span>
         <UiPaintChip :colour="heroColour" tone="dark" size="tile" />
       </div>
+
+      <div ref="fade" class="hero__fade" aria-hidden="true" />
 
       <div v-if="!isStatic" class="hero__closing" aria-hidden="true">
         <p ref="closing" class="hero__closing-text">{{ site.tagline }}</p>
@@ -284,6 +291,15 @@ onMounted(() => {
 .hero__chip-eyebrow {
   color: var(--color-accent-warm);
 }
+.hero__fade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 28%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--color-surface-page));
+  opacity: 0;
+  visibility: hidden;
+}
 .hero__closing {
   position: absolute;
   inset: 0;
@@ -373,5 +389,10 @@ onMounted(() => {
 /* SplitText line masks */
 .hero-line {
   padding-bottom: 0.06em;
+}
+/* The closing line's tight leading would clip the descenders of g and j: pad the mask, keep the spacing */
+.hero-closing-line {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
 }
 </style>

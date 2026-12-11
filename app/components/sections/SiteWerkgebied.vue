@@ -24,6 +24,8 @@ useGsapContext(root, ({ gsap, mm }) => {
 
 <template>
   <section id="werkgebied" ref="root" class="gebied section-y on-dark" data-header-tone="dark" aria-labelledby="gebied-title">
+    <UiPaintEdge side="top" :seed="5" />
+    <UiPaintEdge side="bottom" :seed="9" />
     <div class="gebied__grid container-site">
       <div class="gebied__text">
         <p data-reveal class="eyebrow gebied__eyebrow">Werkgebied</p>
@@ -65,14 +67,9 @@ useGsapContext(root, ({ gsap, mm }) => {
 
 <style scoped>
 .gebied {
+  position: relative;
   background: var(--color-surface-deep);
   color: var(--color-text-inverse);
-  border-radius: var(--radius-tile);
-}
-@media (min-width: 768px) {
-  .gebied {
-    border-radius: 40px;
-  }
 }
 .gebied__grid {
   display: grid;

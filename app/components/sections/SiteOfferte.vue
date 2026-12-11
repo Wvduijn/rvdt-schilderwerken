@@ -78,6 +78,7 @@ useGsapContext(root, ({ gsap, mm }) => {
 
 <template>
   <section id="offerte" ref="root" class="offerte on-dark" data-header-tone="dark" aria-labelledby="offerte-title">
+    <UiPaintEdge side="top" :seed="21" />
     <div class="offerte__grid container-site">
       <header class="offerte__head">
         <h2 id="offerte-title" data-offerte-title class="offerte__title">Klaar voor een nieuwe laag?</h2>
@@ -303,7 +304,6 @@ useGsapContext(root, ({ gsap, mm }) => {
   /* overlap: a black sheet laid over the previous section */
   margin-top: -10vh;
   padding-block: 96px;
-  border-radius: var(--radius-tile) var(--radius-tile) 0 0;
   background: var(--color-surface-deep);
   color: var(--color-text-inverse);
 }
@@ -622,7 +622,6 @@ useGsapContext(root, ({ gsap, mm }) => {
 @media (min-width: 768px) {
   .offerte {
     padding-block: 128px;
-    border-radius: 40px 40px 0 0;
   }
   .offerte__form-wrap {
     padding: 40px;

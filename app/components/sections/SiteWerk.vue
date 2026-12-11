@@ -63,6 +63,8 @@ useGsapContext(root, (kit) => {
 
 <template>
   <section id="werk" ref="root" class="werk section-y on-dark" data-header-tone="dark" aria-labelledby="werk-title">
+    <UiPaintEdge side="top" :seed="3" />
+    <UiPaintEdge side="bottom" :seed="11" />
     <div class="container-site">
       <header class="werk__head">
         <div>
@@ -134,10 +136,11 @@ useGsapContext(root, (kit) => {
 <style scoped>
 .werk {
   --gutter: 16px;
+  position: relative;
   background: var(--color-surface-deep);
   color: var(--color-text-inverse);
-  border-radius: var(--radius-tile);
-  overflow: clip;
+  /* clip sideways only: the painted edges hang out above and below */
+  overflow-x: clip;
 }
 .werk__head {
   display: grid;
@@ -304,7 +307,6 @@ useGsapContext(root, (kit) => {
 @media (min-width: 768px) {
   .werk {
     --gutter: 32px;
-    border-radius: 40px;
   }
   .werk__head {
     grid-template-columns: 1fr 1fr;
