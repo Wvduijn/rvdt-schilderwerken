@@ -1,51 +1,96 @@
-# RT Schilderwerken — website
+# RT Schilderwerken
 
-One-page site for René van der Tuijn, schilder in Katwijk aan Zee.
-Nuxt 4 · Tailwind v4 · GSAP (ScrollTrigger, Flip, SplitText, DrawSVG) · Lenis.
-Design source: `docs/brand-guidelines.md` (v2.0) and `docs/superpowers/specs/2026-11-10-apple-style-restyle-design.md`.
-Palette and logo artwork from the client: `../colors/palette.scss`, `../colors/RT-schilderwerken.svg`.
+The website of **RT Schilderwerken**, the painting and decorating business of René van der Tuijn in Katwijk aan Zee, the Netherlands.
+
+It's a single page in Dutch that tells visitors who René is, what he does and how he works, and lets them request a quote (*offerte*) without leaving the page.
+
+## What's on the page
+
+- **Hero**: a short film of a painting job that plays as you scroll
+- **Diensten** (services): interior and exterior painting, renovlies, wood rot repair, plaster finishes, wallpaper and glazing
+- **Werk**: a gallery of finished jobs, with before and after photos
+- **Werkwijze**: how a job runs, from the first call to the final walk-through and aftercare
+- **Over René**: background and experience
+- **Werkgebied**: the area he works in around Katwijk
+- **Reviews and FAQ**
+- **Offerte form**: sends the request to René by e-mail and a confirmation to the customer
+
+The page also works on phones, with a call bar that stays at the bottom of the screen.
+
+## Built with
+
+| | |
+| --- | --- |
+| Framework | [Nuxt 4](https://nuxt.com) (Vue 3, TypeScript). The page is prerendered to static HTML; the quote form runs as a small server route. |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com), with the Switzer typeface via `@nuxt/fonts` |
+| Animation | [GSAP](https://gsap.com) (ScrollTrigger, Flip, SplitText, DrawSVG) for the scroll animations, and [Lenis](https://lenis.dev) for smooth scrolling |
+| Images | `@nuxt/image`, serving AVIF and WebP |
+| Forms | [Zod](https://zod.dev) checks the form data in both the browser and the server |
+| E-mail | [Resend](https://resend.com) sends the quote e-mails |
+| Code quality | [Biome](https://biomejs.dev) for linting and formatting, `vue-tsc` for type checking |
+| Media tooling | `sharp` and `ffmpeg` scripts that turn source images and films into web-ready files |
+
+## Running it locally
+
+You need Node.js and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:3000
-pnpm build      # prerendered page + /api/offerte server route
+pnpm dev          # start a dev server at http://localhost:3000
+pnpm build        # build for production
+pnpm preview      # serve the production build locally
 ```
 
-Use pnpm. (npm currently fails on this machine because of a root-owned `~/.npm` cache.)
-
-## Before launch — placeholders
-
-| What | Where |
-| --- | --- |
-| Phone, e-mail, address, KvK, BTW, Instagram handle, project count | `app/content/site.ts` |
-| Biography details (where René trained, start year) | `app/components/sections/SiteOver.vue` |
-| Portrait photo of René (real photo, 4:5, ≥1200×1500) | `SiteOver.vue` placeholder block |
-| Testimonials (marked as placeholder on the page) | `app/content/testimonials.ts` |
-| Privacy statement / voorwaarden `[BRACKETS]` | `app/content/legal.ts` |
-| Werk tiles (Higgsfield placeholders) → René's own detail photos | `app/content/werk.ts` + `public/img/` |
-| Mail provider key (Resend-compatible) | env `NUXT_MAIL_API_KEY`, `NUXT_MAIL_FROM`, `NUXT_MAIL_TO` |
-| E-mail templates (notification to René + confirmation to customer) | `server/utils/offerte-emails.ts` — logo PNG served from `public/email/logo.png` (regenerate with `node scripts/make-email-logo.mjs`) |
-| Photo upload presigner (S3/R2) | `server/api/upload-url.post.ts` — answers 501 until wired; form still submits |
-
-## Assets (Higgsfield)
-
-Raw generations live in `assets-raw/` (git-ignored). Stills: GPT Image 2.5; films: MiniMax H3 (2K, start + end keyframe).
-The hero and glans films and their keyframes are shot in the current palette (process them with `--grade=none`). The glans film (black gloss lacquer catching light, 2026-11-25) replaced the tape film; the tape web assets are parked in `assets-raw/tape-site/`. A renovlies film (`baan-*`, 2026-11-20) was tried in place of the tape film and rolled back; its section and web assets are parked in `assets-raw/baan-site/`. Everything else comes from the first (blue-graded) set and gets the neutral grade from `scripts/grade.mjs`; the first hero set is kept in `assets-raw/v1/`.
+Other useful commands:
 
 ```bash
-node scripts/grade.mjs                               # self-check of the grade
-node scripts/process-images.mjs --only=werk          # assets-raw/*.png → public/img/*.jpg, graded (also: dienst)
-node scripts/process-images.mjs --only=glans --grade=none
-node scripts/process-images.mjs --only=hero --grade=none
-# film → scroll-scrub frames: <video> <outDir> <count> <w> <h> [tail frames] [webp quality] [--tail-color=#hex] [--grade=neutral|none]
-node scripts/extract-frames.mjs assets-raw/hero-16x9.mp4 public/frames/hero/desktop 150 1920 1080 18 62 --tail-color=#f2f2f3 --grade=none
-node scripts/extract-frames.mjs assets-raw/hero-9x16.mp4 public/frames/hero/mobile 90 990 1760 12 42 --tail-color=#f2f2f3 --grade=none
-node scripts/extract-frames.mjs assets-raw/glans-16x9.mp4 public/frames/glans/desktop 60 1440 810 0 62 --grade=none
-node scripts/extract-frames.mjs assets-raw/glans-9x16.mp4 public/frames/glans/mobile 60 810 1440 0 62 --grade=none
-node scripts/build-logo.mjs         # client SVG → app/components/ui/logo-paths.ts
-node scripts/make-icons.mjs         # favicon, apple-touch-icon, og-image from the logo paths
+pnpm check        # lint and format check (Biome)
+pnpm check:fix    # fix what Biome can fix
+pnpm typecheck    # TypeScript check
 ```
 
-The hero's tail frames blend to the page colour (`#f2f2f3`), so the film ends exactly on the page background. If the mobile frame size changes, update `frames.mobile` in `SiteHero.vue`.
+### Environment variables
 
-Frame budgets: hero desktop 6.2 MB / mobile 3.2 MB; glans desktop 1.5 MB / mobile 1.7 MB (glans loads lazily).
+The quote form needs these to send e-mail. Without them the rest of the site still works.
+
+| Variable | What it is |
+| --- | --- |
+| `NUXT_MAIL_API_KEY` | Resend API key |
+| `NUXT_MAIL_FROM` | Sender address for the e-mails |
+| `NUXT_MAIL_TO` | Address that receives quote requests |
+
+## Project structure
+
+```
+app/
+  components/sections/   One component per section of the page
+  content/               All text and business details (services, FAQ, reviews, contact info)
+  composables/           Shared logic, such as the scroll animations
+  pages/index.vue        The page itself
+server/
+  api/offerte.post.ts    Handles the quote form
+  utils/                 E-mail sending and e-mail templates
+shared/                  Form schema used by both the page and the server
+public/                  Images, film frames, icons
+scripts/                 Tools for preparing images, films, the logo and icons
+```
+
+Most text changes only need an edit in `app/content/`.
+
+## Images and films
+
+The scroll films are played as a sequence of still frames, so they can follow the scroll position exactly. The scripts in `scripts/` prepare these files:
+
+```bash
+node scripts/process-images.mjs                       # source images → public/img (resized, colour-graded)
+node scripts/extract-frames.mjs <video> <outDir> ...  # film → scroll frames in public/frames
+node scripts/build-logo.mjs                           # logo SVG → Vue component paths
+node scripts/make-icons.mjs                           # favicon, apple-touch-icon and social image
+node scripts/make-email-logo.mjs                      # logo for the e-mails
+```
+
+The source media is not in this repository; only the processed files in `public/` are.
+
+## Status
+
+The site is in development. Some content, such as contact details, reviews and some photos, is still placeholder and will be replaced before launch.
