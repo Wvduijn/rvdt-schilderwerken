@@ -51,13 +51,14 @@ pnpm typecheck    # TypeScript check
 
 ### Environment variables
 
-The quote form needs these to send e-mail. Without them the rest of the site still works.
+The quote form needs the `NUXT_MAIL_*` variables to send e-mail. Without them the rest of the site still works.
 
 | Variable | What it is |
 | --- | --- |
 | `NUXT_MAIL_API_KEY` | Resend API key |
 | `NUXT_MAIL_FROM` | Sender address for the e-mails |
 | `NUXT_MAIL_TO` | Address that receives quote requests |
+| `NUXT_PUBLIC_INDEXABLE` | Set to `true` only on the live site. If it's not set, the site tells search engines not to index it, which keeps test URLs out of search results. It takes effect at build time. |
 
 ## Project structure
 
