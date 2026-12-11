@@ -24,6 +24,8 @@ export function useSiteSeo() {
     ogImageAlt: 'RT Schilderwerken — logo op diepblauw geschilderd hout',
     twitterCard: 'summary_large_image',
     themeColor: '#070024',
+    // Keeps test deployments out of search results (see `indexable` in nuxt.config.ts)
+    robots: pub.indexable ? 'index, follow' : 'noindex, nofollow',
   })
 
   useHead({

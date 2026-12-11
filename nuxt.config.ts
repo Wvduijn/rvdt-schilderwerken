@@ -1,5 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// Search engines may only index the site when NUXT_PUBLIC_INDEXABLE=true is set at build time.
+// Leave it unset on test URLs; set it on the production site at launch.
+const indexable = process.env.NUXT_PUBLIC_INDEXABLE === 'true'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
   devtools: { enabled: false },
@@ -40,6 +44,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/': { prerender: true },
+    ...(indexable ? {} : { '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } } }),
   },
 
   runtimeConfig: {
@@ -49,6 +54,7 @@ export default defineNuxtConfig({
     mailTo: 'info@rtschilderwerken.nl',
     public: {
       siteUrl: 'https://rtschilderwerken.nl',
+      indexable,
     },
   },
 
