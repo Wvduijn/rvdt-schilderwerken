@@ -30,21 +30,22 @@ Use pnpm. (npm currently fails on this machine because of a root-owned `~/.npm` 
 ## Assets (Higgsfield)
 
 Raw generations live in `assets-raw/` (git-ignored). Stills: GPT Image 2.5; films: MiniMax H3 (2K, start + end keyframe).
-The hero film and its keyframes are shot in the current palette. Everything else comes from the first (blue-graded) set and gets the neutral grade from `scripts/grade.mjs`; the first hero set is kept in `assets-raw/v1/`.
+The hero and glans films and their keyframes are shot in the current palette (process them with `--grade=none`). The glans film (black gloss lacquer catching light, 2026-11-25) replaced the tape film; the tape web assets are parked in `assets-raw/tape-site/`. A renovlies film (`baan-*`, 2026-11-20) was tried in place of the tape film and rolled back; its section and web assets are parked in `assets-raw/baan-site/`. Everything else comes from the first (blue-graded) set and gets the neutral grade from `scripts/grade.mjs`; the first hero set is kept in `assets-raw/v1/`.
 
 ```bash
 node scripts/grade.mjs                               # self-check of the grade
-node scripts/process-images.mjs --only=werk          # assets-raw/*.png → public/img/*.jpg, graded (also: dienst, tape)
+node scripts/process-images.mjs --only=werk          # assets-raw/*.png → public/img/*.jpg, graded (also: dienst)
+node scripts/process-images.mjs --only=glans --grade=none
 node scripts/process-images.mjs --only=hero --grade=none
 # film → scroll-scrub frames: <video> <outDir> <count> <w> <h> [tail frames] [webp quality] [--tail-color=#hex] [--grade=neutral|none]
 node scripts/extract-frames.mjs assets-raw/hero-16x9.mp4 public/frames/hero/desktop 150 1920 1080 18 62 --tail-color=#f2f2f3 --grade=none
 node scripts/extract-frames.mjs assets-raw/hero-9x16.mp4 public/frames/hero/mobile 90 990 1760 12 42 --tail-color=#f2f2f3 --grade=none
-node scripts/extract-frames.mjs assets-raw/tape-16x9.mp4 public/frames/tape/desktop 60 1440 810 0 38
-node scripts/extract-frames.mjs assets-raw/tape-9x16.mp4 public/frames/tape/mobile 60 810 1440 0 40
+node scripts/extract-frames.mjs assets-raw/glans-16x9.mp4 public/frames/glans/desktop 60 1440 810 0 62 --grade=none
+node scripts/extract-frames.mjs assets-raw/glans-9x16.mp4 public/frames/glans/mobile 60 810 1440 0 62 --grade=none
 node scripts/build-logo.mjs         # client SVG → app/components/ui/logo-paths.ts
 node scripts/make-icons.mjs         # favicon, apple-touch-icon, og-image from the logo paths
 ```
 
 The hero's tail frames blend to the page colour (`#f2f2f3`), so the film ends exactly on the page background. If the mobile frame size changes, update `frames.mobile` in `SiteHero.vue`.
 
-Frame budgets: hero desktop 6.2 MB / mobile 3.2 MB; tape desktop 5.8 MB / mobile 2.3 MB (tape loads lazily).
+Frame budgets: hero desktop 6.2 MB / mobile 3.2 MB; glans desktop 1.5 MB / mobile 1.7 MB (glans loads lazily).
