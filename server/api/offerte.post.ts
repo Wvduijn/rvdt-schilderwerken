@@ -1,6 +1,7 @@
 import { offerteSchema } from '#shared/offerte'
 import { mailErrorDetail, sendMail } from '../utils/mail'
 import { offerteConfirmation, offerteNotification } from '../utils/offerte-emails'
+import { checkRequestSize, parseOfferteParts } from '../utils/photos'
 
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
@@ -15,13 +16,18 @@ function rateLimited(ip: string): boolean {
 }
 
 export default defineEventHandler(async (event) => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
+  // Netlify sets its own header, which a visitor can't fake
+  const ip = getRequestHeader(event, 'x-nf-client-connection-ip') ?? getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
   if (rateLimited(ip)) {
     throw createError({ statusCode: 429, statusMessage: 'Te veel aanvragen. Probeer het over een paar minuten opnieuw.' })
   }
 
-  const body = await readBody(event)
-  const parsed = offerteSchema.safeParse(body)
+  // Refuse oversized requests before reading them; if the header is missing, check afterwards
+  checkRequestSize(Number(getRequestHeader(event, 'content-length') ?? 0))
+  const parts = await readMultipartFormData(event)
+  checkRequestSize((parts ?? []).reduce((sum, p) => sum + p.data.length, 0))
+  const { fields, photos } = parseOfferteParts(parts)
+  const parsed = offerteSchema.safeParse(fields)
   if (!parsed.success) {
     throw createError({ statusCode: 422, statusMessage: 'Controleer de velden.', data: parsed.error.flatten().fieldErrors })
   }
@@ -32,7 +38,7 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig(event)
   const siteUrl = config.public.siteUrl
-  const notification = offerteNotification(data, siteUrl)
+  const notification = offerteNotification(data, siteUrl, photos.length)
 
   if (!config.mailApiKey) {
     // No provider configured (local dev): log instead of sending
@@ -47,6 +53,7 @@ export default defineEventHandler(async (event) => {
       to: config.mailTo,
       replyTo: data.email,
       ...notification,
+      attachments: photos.length ? photos : undefined,
     })
   } catch (err) {
     // Log the full request so the lead can still be recovered from the host logs

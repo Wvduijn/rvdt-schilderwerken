@@ -53,5 +53,6 @@ Thumbs.db
 # -- Documentation and generated files
 docs/
 site_content.md
+netlify_config.md
 
 

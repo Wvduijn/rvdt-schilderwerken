@@ -52,7 +52,7 @@ export const legal: LegalDoc[] = [
       {
         heading: 'Met wie delen wij uw gegevens?',
         body: [
-          "Alleen met partijen die nodig zijn om ons werk te doen: [HOSTINGPARTIJ] (website en formulier), [MAILPROVIDER] (e-mail), [OPSLAG VOOR FOTO'S], [BOEKHOUDPAKKET] en [BOEKHOUDER]. Met hen hebben wij een verwerkersovereenkomst.",
+          "Alleen met partijen die nodig zijn om ons werk te doen: [HOSTINGPARTIJ] (website en formulier), [MAILPROVIDER] (e-mail), [BOEKHOUDPAKKET] en [BOEKHOUDER]. Met hen hebben wij een verwerkersovereenkomst.",
           'Wij geven uw gegevens alleen aan anderen als de wet dat verplicht, bijvoorbeeld aan de Belastingdienst.',
         ],
       },

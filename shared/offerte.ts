@@ -52,8 +52,6 @@ export const offerteSchema = z.object({
     .trim()
     .min(10, 'Beschrijf het werk in een paar woorden.')
     .max(3000, 'Houd de omschrijving onder de 3000 tekens.'),
-  /** Object-storage keys of uploaded photos (uploaded via signed URL) */
-  fotos: z.array(z.string().max(300)).max(8, "U kunt maximaal 8 foto's meesturen.").default([]),
   /** Honeypot — real visitors leave it empty; the server silently drops filled ones */
   website: z.string().max(500).optional().default(''),
 })

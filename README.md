@@ -13,7 +13,7 @@ It's a single page in Dutch that tells visitors who René is, what he does and h
 - **Over René**: background and experience
 - **Werkgebied**: the area he works in around Katwijk
 - **Reviews and FAQ**
-- **Offerte form**: sends the request to René by e-mail and a confirmation to the customer
+- **Offerte form**: sends the request to René by e-mail, with up to 5 photos attached, and a confirmation to the customer. Photos are not stored
 
 The page also works on phones, with a call bar that stays at the bottom of the screen.
 
@@ -32,7 +32,7 @@ The page also works on phones, with a call bar that stays at the bottom of the s
 
 ## Running it locally
 
-You need Node.js and [pnpm](https://pnpm.io).
+You need Node.js (22.22.3+, 24.15+ or 26+) and [pnpm](https://pnpm.io) 10. The exact versions are in `package.json`.
 
 ```bash
 pnpm install
@@ -47,6 +47,7 @@ Other useful commands:
 pnpm check        # lint and format check (Biome)
 pnpm check:fix    # fix what Biome can fix
 pnpm typecheck    # TypeScript check
+pnpm test         # unit tests (Vitest)
 ```
 
 ### Environment variables

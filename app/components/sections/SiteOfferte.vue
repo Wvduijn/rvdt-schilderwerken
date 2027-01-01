@@ -1,15 +1,37 @@
 <script setup lang="ts">
 import type { OfferteField } from '#shared/offerte'
+import { MAX_PHOTOS, MAX_SOURCE_BYTES } from '#shared/photos'
 import { periodes, periodeLabels } from '#shared/offerte'
 import { diensten } from '~/content/diensten'
 import { site } from '~/content/site'
 import { duration, ease, scrub } from '~/constants/motion'
+import { PHOTO_ACCEPT } from '~/utils/resize-photo'
 
-const { form, errors, status, serverMessage, sendFailed, files, fileNotice, validateField, revalidate, setFiles, submit } =
-  useOfferteForm()
+const {
+  form,
+  errors,
+  status,
+  serverMessage,
+  sendFailed,
+  photos,
+  photoNotice,
+  photosBusy,
+  validateField,
+  revalidate,
+  addPhotos,
+  removePhoto,
+  submit,
+} = useOfferteForm()
 
 const root = ref<HTMLElement | null>(null)
 const success = ref<HTMLElement | null>(null)
+const photoInput = ref<HTMLInputElement | null>(null)
+
+const photoStatus = computed(() => {
+  if (photosBusy.value) return "Foto's voorbereiden…"
+  const n = photos.value.length
+  return n ? `${n} foto${n > 1 ? "'s" : ''} gekozen` : 'Geen foto gekozen'
+})
 
 const describedBy = (field: OfferteField, hint?: string) =>
   [hint, errors[field] ? `err-${field}` : undefined].filter(Boolean).join(' ') || undefined
@@ -32,7 +54,15 @@ async function onSubmit() {
 }
 
 function onFiles(e: Event) {
-  setFiles((e.target as HTMLInputElement).files)
+  const input = e.target as HTMLInputElement
+  addPhotos(Array.from(input.files ?? []))
+  // so the same photo can be picked again after removing it
+  input.value = ''
+}
+
+function onRemovePhoto(id: number) {
+  removePhoto(id)
+  photoInput.value?.focus({ preventScroll: true })
 }
 
 // Motion moment 8 — the quote block is laid over the previous section like a fresh coat
@@ -255,29 +285,45 @@ useGsapContext(root, ({ gsap, mm }) => {
           </div>
 
           <div class="field">
-            <label for="f-fotos" class="field__label">Foto's <span class="field__req">(optioneel, max. 8)</span></label>
-            <p id="hint-fotos" class="field__hint">Een paar foto's van het werk helpen bij een goede eerste inschatting.</p>
+            <label for="f-fotos" class="field__label">Foto's <span class="field__req">(optioneel, max. {{ MAX_PHOTOS }})</span></label>
+            <p id="hint-fotos" class="field__hint">
+              Een paar foto's van het werk helpen bij een goede eerste inschatting. JPG, PNG of WebP, maximaal
+              {{ MAX_SOURCE_BYTES / 1_000_000 }} MB per foto.
+            </p>
             <label class="file">
               <input
                 id="f-fotos"
+                ref="photoInput"
                 type="file"
                 name="fotos"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                :accept="PHOTO_ACCEPT"
                 multiple
                 class="file__input"
                 aria-describedby="hint-fotos"
                 @change="onFiles"
               />
-              <span class="file__btn" aria-hidden="true">Foto's kiezen</span>
-              <span class="file__name" aria-live="polite">
-                {{ files.length ? `${files.length} foto${files.length > 1 ? "'s" : ''} gekozen` : 'Geen foto gekozen' }}
-              </span>
+              <span class="file__btn" aria-hidden="true">{{ photos.length ? "Foto's toevoegen" : "Foto's kiezen" }}</span>
+              <span class="file__name" aria-live="polite">{{ photoStatus }}</span>
             </label>
-            <p v-if="fileNotice" class="field__hint field__hint--notice" role="status">{{ fileNotice }}</p>
+            <ul v-if="photos.length" class="photos" aria-label="Gekozen foto's">
+              <li v-for="(p, i) in photos" :key="p.id" class="photos__item">
+                <img :src="p.url" :alt="p.name" class="photos__img" />
+                <button
+                  type="button"
+                  class="photos__remove"
+                  :aria-label="`Verwijder foto ${i + 1}`"
+                  :disabled="status === 'sending'"
+                  @click="onRemovePhoto(p.id)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                </button>
+              </li>
+            </ul>
+            <p v-if="photoNotice" class="field__hint field__hint--notice" role="status">{{ photoNotice }}</p>
           </div>
 
           <div class="form__submit">
-            <UiButton type="submit" tone="dark" :disabled="status === 'sending'">
+            <UiButton type="submit" tone="dark" :disabled="status === 'sending' || photosBusy">
               {{ status === 'sending' ? 'Bezig met versturen…' : 'Vraag een vrijblijvende offerte aan' }}
             </UiButton>
             <p class="form__privacy">
@@ -573,6 +619,50 @@ useGsapContext(root, ({ gsap, mm }) => {
 .file__name {
   font-size: var(--text-small);
   color: var(--color-text-inverse-muted);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 340px;
+}
+.photos__item {
+  position: relative;
+  aspect-ratio: 1;
+}
+.photos__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+/* 44px touch target around a smaller visible button */
+.photos__remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.photos__remove svg {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-surface-deep);
+  fill: none;
+  stroke: var(--color-text-inverse);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.photos__remove:focus-visible {
+  outline: 2px solid var(--color-accent-inverse);
+  outline-offset: -4px;
+  border-radius: 50%;
 }
 
 .form__submit {

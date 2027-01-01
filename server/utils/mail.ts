@@ -6,6 +6,7 @@ export interface MailMessage {
   subject: string
   html: string
   text: string
+  attachments?: { filename: string; content: Buffer }[]
 }
 
 export async function sendMail(apiKey: string, msg: MailMessage): Promise<void> {
@@ -19,6 +20,7 @@ export async function sendMail(apiKey: string, msg: MailMessage): Promise<void> 
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
+      attachments: msg.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString('base64') })),
     },
     timeout: 10_000,
     retry: 1,

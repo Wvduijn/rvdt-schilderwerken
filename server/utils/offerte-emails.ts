@@ -144,10 +144,10 @@ const link = (href: string, text: string) =>
 
 // ── 1. notification to René ─────────────────────────────────────────────────
 
-export function offerteNotification(d: OfferteData, siteUrl: string) {
+export function offerteNotification(d: OfferteData, siteUrl: string, photoCount: number) {
   const subject = `Offerteaanvraag — ${d.naam}, ${d.plaats}`;
-  const fotos = d.fotos.length
-    ? d.fotos.map(esc).join('<br>')
+  const fotos = photoCount
+    ? `${photoCount} (in bijlage)`
     : "Geen foto's meegestuurd";
 
   const body = [
@@ -190,7 +190,7 @@ export function offerteNotification(d: OfferteData, siteUrl: string) {
     `Plaats: ${d.plaats}`,
     `Werk: ${werkList(d)}`,
     `Periode: ${periodeLabels[d.periode]}`,
-    `Foto's: ${d.fotos.length ? d.fotos.join(', ') : 'geen'}`,
+    `Foto's: ${photoCount ? `${photoCount} (in bijlage)` : 'geen'}`,
     '',
     d.omschrijving,
   ].join('\n');

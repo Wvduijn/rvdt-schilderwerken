@@ -1,13 +1,21 @@
+import { MAX_PHOTOS, MAX_SOURCE_BYTES } from '#shared/photos'
 import { offerteSchema, type OfferteField, type OfferteInput } from '#shared/offerte'
 import type { DienstId } from '~/types/content'
+import { isAllowedPhoto, resizePhoto } from '~/utils/resize-photo'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 type FieldErrors = Partial<Record<OfferteField, string>>
 
-const MAX_FILES = 8
-const MAX_BYTES = 15 * 1024 * 1024
+interface ChosenPhoto {
+  id: number
+  name: string
+  blob: Blob
+  /** Object URL for the preview */
+  url: string
+}
+let photoId = 0
 
-const emptyForm = (): Required<Omit<OfferteInput, 'fotos'>> => ({
+const emptyForm = (): Required<OfferteInput> => ({
   naam: '',
   telefoon: '',
   email: '',
@@ -27,8 +35,9 @@ export function useOfferteForm() {
   const serverMessage = ref('')
   /** True when the request didn't reach René (mail or network failure): the form then offers phone and e-mail */
   const sendFailed = ref(false)
-  const files = ref<File[]>([])
-  const fileNotice = ref('')
+  const photos = ref<ChosenPhoto[]>([])
+  const photoNotice = ref('')
+  const photosBusy = ref(false)
 
   function fieldError(field: OfferteField): string | undefined {
     const shape = offerteSchema.shape[field]
@@ -49,33 +58,48 @@ export function useOfferteForm() {
     if (errors.werk) validateField('werk')
   }
 
-  function setFiles(list: FileList | null) {
-    fileNotice.value = ''
-    const picked = Array.from(list ?? [])
-    const tooBig = picked.filter((f) => f.size > MAX_BYTES)
-    files.value = picked.filter((f) => f.size <= MAX_BYTES).slice(0, MAX_FILES)
-    if (tooBig.length) fileNotice.value = `${tooBig.length} foto('s) zijn groter dan 15 MB en worden niet meegestuurd.`
-    else if (picked.length > MAX_FILES) fileNotice.value = `U kunt maximaal ${MAX_FILES} foto's meesturen.`
-  }
-
-  /** Photos go straight to object storage via a signed URL; the form only sends the keys. */
-  async function uploadFiles(): Promise<string[]> {
-    const keys: string[] = []
-    for (const file of files.value) {
-      try {
-        const { url, key } = await $fetch<{ url: string; key: string }>('/api/upload-url', {
-          method: 'POST',
-          body: { name: file.name, type: file.type, size: file.size },
-        })
-        await fetch(url, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
-        keys.push(key)
-      } catch {
-        fileNotice.value = "De foto's konden niet worden meegestuurd. Uw aanvraag komt wel aan; René vraagt de foto's daarna zelf op."
+  /** Shrinks the picked photos right away and adds them to the ones already chosen */
+  async function addPhotos(picked: File[]) {
+    if (photosBusy.value) return
+    photosBusy.value = true
+    const notices = new Set<string>()
+    for (const file of picked) {
+      if (photos.value.length >= MAX_PHOTOS) {
+        notices.add(`U kunt maximaal ${MAX_PHOTOS} foto's meesturen.`)
         break
       }
+      if (!isAllowedPhoto(file)) {
+        notices.add("U kunt alleen foto's meesturen (JPG, PNG of WebP).")
+        continue
+      }
+      if (file.size > MAX_SOURCE_BYTES) {
+        notices.add(`Een foto mag maximaal ${MAX_SOURCE_BYTES / 1_000_000} MB zijn.`)
+        continue
+      }
+      try {
+        const blob = await resizePhoto(file)
+        photos.value.push({ id: ++photoId, name: file.name, blob, url: URL.createObjectURL(blob) })
+      } catch {
+        notices.add(`"${file.name}" kon niet worden gelezen. Kies een andere foto.`)
+      }
     }
-    return keys
+    photoNotice.value = [...notices].join(' ')
+    photosBusy.value = false
   }
+
+  function removePhoto(id: number) {
+    const photo = photos.value.find((p) => p.id === id)
+    if (!photo) return
+    URL.revokeObjectURL(photo.url)
+    photos.value = photos.value.filter((p) => p.id !== id)
+    photoNotice.value = ''
+  }
+
+  function clearPhotos() {
+    for (const p of photos.value) URL.revokeObjectURL(p.url)
+    photos.value = []
+  }
+  onScopeDispose(clearPhotos)
 
   async function submit(): Promise<OfferteField | null> {
     const fields = Object.keys(offerteSchema.shape) as OfferteField[]
@@ -87,11 +111,13 @@ export function useOfferteForm() {
     serverMessage.value = ''
     sendFailed.value = false
     try {
-      const fotos = files.value.length ? await uploadFiles() : []
-      await $fetch('/api/offerte', { method: 'POST', body: { ...form, fotos } })
+      const body = new FormData()
+      body.append('data', JSON.stringify(form))
+      for (const p of photos.value) body.append('foto', p.blob, 'foto.jpg')
+      await $fetch('/api/offerte', { method: 'POST', body })
       status.value = 'success'
       Object.assign(form, emptyForm())
-      files.value = []
+      clearPhotos()
       return null
     } catch (err) {
       status.value = 'error'
@@ -105,11 +131,13 @@ export function useOfferteForm() {
           ? 'Te veel aanvragen achter elkaar. Probeer het over een paar minuten opnieuw, of bel direct.'
           : e.statusCode === 422
             ? 'Controleer de gemarkeerde velden.'
-            : 'Uw aanvraag is niet verstuurd. Uw gegevens staan nog in het formulier: probeer het opnieuw, of neem direct contact op.'
+            : e.statusCode === 413 || e.statusCode === 415
+              ? "De foto's konden niet worden verstuurd. Verwijder ze en probeer het opnieuw, of neem direct contact op."
+              : 'Uw aanvraag is niet verstuurd. Uw gegevens staan nog in het formulier: probeer het opnieuw, of neem direct contact op.'
       return fields.find((f) => errors[f]) ?? null
     }
   }
 
-  return { form, errors, status, serverMessage, sendFailed, files, fileNotice, validateField, revalidate, selectDienst, setFiles, submit }
+  return { form, errors, status, serverMessage, sendFailed, photos, photoNotice, photosBusy, validateField, revalidate, selectDienst, addPhotos, removePhoto, submit }
 }
 
