@@ -163,7 +163,7 @@ useGsapContext(root, ({ gsap, ScrollTrigger, mm }) => {
       cancelled = true
       window.removeEventListener('resize', onResize)
       gsap.ticker.remove(draw)
-      frames.forEach((f) => f?.close())
+      for (const f of frames) f?.close()
       live.value = false
       ScrollTrigger.refresh()
     }

@@ -34,6 +34,7 @@ function onBackdrop(event: MouseEvent) {
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/useKeyWithClickEvents: the click only closes on the backdrop; Escape does the same through the cancel event -->
   <dialog
     ref="dialog"
     class="dialog"

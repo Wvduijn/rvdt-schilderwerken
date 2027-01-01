@@ -2,7 +2,7 @@
 import type { ImageAsset } from '~/types/content'
 import { ease } from '~/constants/motion'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     before: ImageAsset
     after: ImageAsset
@@ -125,7 +125,7 @@ useGsapContext(root, ({ gsap, mm }) => {
       @keydown="onKey"
     >
       <span class="ba__grip" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
       </span>
     </div>
   </div>

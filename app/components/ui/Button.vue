@@ -29,6 +29,7 @@ function onClick(event: MouseEvent) {
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: always renders a native <a> or <button> -->
   <component
     :is="href ? 'a' : 'button'"
     :href="href"

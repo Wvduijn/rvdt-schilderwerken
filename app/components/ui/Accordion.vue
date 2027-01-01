@@ -28,17 +28,16 @@ function toggle(id: string) {
           </svg>
         </button>
       </h3>
-      <div
+      <section
         :id="`faq-panel-${item.id}`"
         class="accordion__panel"
-        role="region"
         :aria-labelledby="`faq-btn-${item.id}`"
         :inert="open !== item.id"
       >
         <div class="accordion__inner">
           <p class="measure">{{ item.answer }}</p>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>

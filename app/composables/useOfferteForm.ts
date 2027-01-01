@@ -79,7 +79,7 @@ export function useOfferteForm() {
 
   async function submit(): Promise<OfferteField | null> {
     const fields = Object.keys(offerteSchema.shape) as OfferteField[]
-    fields.forEach((f) => (errors[f] = fieldError(f)))
+    for (const f of fields) errors[f] = fieldError(f)
     const firstInvalid = fields.find((f) => errors[f])
     if (firstInvalid) return firstInvalid
 

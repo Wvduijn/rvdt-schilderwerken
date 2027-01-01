@@ -29,7 +29,9 @@ export function useActiveSection() {
       ScrollTrigger.sort()
       ScrollTrigger.refresh()
     })
-    return () => triggers.forEach((t) => t.kill())
+    return () => {
+      for (const t of triggers) t.kill()
+    }
   }
 
   function setActive(id: SectionId | null) {

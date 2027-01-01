@@ -47,7 +47,7 @@ useGsapContext(root, ({ gsap, mm }) => {
       </div>
 
       <div data-map class="gebied__map" aria-hidden="true">
-        <svg viewBox="0 0 400 500">
+        <svg viewBox="0 0 400 500" aria-hidden="true">
           <!-- Noordzee -->
           <path class="gebied__sea" d="M0 0H158C138 80 118 160 102 230C90 290 78 360 46 500H0Z" />
           <path data-coast class="gebied__coast" d="M158 0C138 80 118 160 102 230C90 290 78 360 46 500" />

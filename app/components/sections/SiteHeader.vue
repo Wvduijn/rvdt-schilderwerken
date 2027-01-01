@@ -71,9 +71,9 @@ onMounted(() => {
   window.addEventListener('resize', onScroll)
   // sections can change their own tone mid-pin (the hero ends on platinum)
   const observer = new MutationObserver(onScroll)
-  document.querySelectorAll('[data-header-tone]').forEach((el) =>
-    observer.observe(el, { attributes: true, attributeFilter: ['data-header-tone'] }),
-  )
+  document.querySelectorAll('[data-header-tone]').forEach((el) => {
+    observer.observe(el, { attributes: true, attributeFilter: ['data-header-tone'] })
+  })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onScroll)
@@ -99,6 +99,7 @@ defineExpose({ el: header })
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: only catches Escape bubbling up from the focusable menu items -->
   <header
     ref="header"
     class="header"

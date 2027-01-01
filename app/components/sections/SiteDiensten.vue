@@ -84,7 +84,7 @@ useGsapContext(root, ({ gsap, mm }) => {
             <a :href="'#offerte'" class="card__link" @click="request(d.id, $event)">
               <span>Offerte voor dit werk<span class="sr-only">: {{ d.title.toLowerCase() }}</span></span>
               <span class="card__arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </span>
             </a>
           </div>

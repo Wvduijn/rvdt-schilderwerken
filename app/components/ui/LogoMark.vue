@@ -22,6 +22,7 @@ const viewBox = computed(() => (props.variant === 'monogram' ? monogramViewBox :
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noSvgWithoutTitle: named through aria-label, or hidden when title is empty -->
   <svg
     :viewBox="viewBox"
     xmlns="http://www.w3.org/2000/svg"

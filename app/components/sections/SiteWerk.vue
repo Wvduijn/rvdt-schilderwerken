@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { werk } from '~/content/werk'
 import { site } from '~/content/site'
-import { duration, ease, stagger } from '~/constants/motion'
+import { ease } from '~/constants/motion'
 
 const root = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
