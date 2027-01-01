@@ -281,13 +281,19 @@ useGsapContext(root, ({ gsap, mm }) => {
 }
 @media (min-width: 1024px) {
   .diensten__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  /* lead with two tiles stacked beside it, the last two share the row below */
+  .card {
+    grid-column: span 2;
+    min-height: 320px;
   }
   .card--lead {
+    grid-column: span 4;
     grid-row: span 2;
   }
-  .card {
-    min-height: 320px;
+  .card:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 </style>

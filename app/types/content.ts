@@ -4,7 +4,6 @@ export type DienstId =
   | 'renovlies'
   | 'buitenschilderwerk'
   | 'binnenschilderwerk'
-  | 'houtrot'
   | 'sauswerk'
   | 'behang'
 

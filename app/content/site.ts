@@ -3,34 +3,34 @@
  * replace before going live (also update content/legal.ts).
  */
 export const site = {
-  name: 'RT Schilderwerken',
+  name: 'René van der Tuijn Schilderwerken',
   owner: 'René van der Tuijn',
   tagline: 'Strak geschilderd. Eerlijk geprijsd.',
   // TODO: real phone number
-  phone: { display: '06 12 34 56 78', href: 'tel:+31612345678' },
+  phone: { display: '06 52 07 41 66', href: 'tel:+31652074166' },
   // TODO: real e-mail
-  email: 'info@rtschilderwerken.nl',
+  email: 'contact@rvdtuijn-schilderwerken.nl',
   address: {
     // TODO: real street address
-    street: 'Voorbeeldstraat 1',
-    postalCode: '2221 AA',
+    street: 'Abeelplein 31',
+    postalCode: '2225 NH',
     city: 'Katwijk aan Zee',
     country: 'NL',
   },
   geo: { lat: 52.2034, lng: 4.3988 },
   mapUrl: 'https://maps.apple.com/?q=Katwijk%20aan%20Zee&ll=52.2034,4.3988',
   // TODO: real handle
-  instagram: { handle: '@rtschilderwerken', url: 'https://www.instagram.com/rtschilderwerken/' },
+  instagram: { handle: '@renev.d.tuijn', url: 'https://www.instagram.com/renev.d.tuijn/' },
   // TODO: real registration numbers
-  kvk: '12345678',
-  btw: 'NL000000000B01',
+  kvk: '99533073',
+  btw: 'NL005395502B16',
   hours: [
     { days: 'Maandag t/m vrijdag', time: '07:30 – 17:00' },
     { days: 'Zaterdag', time: 'Op afspraak' },
   ],
   stats: {
-    years: 20,
+    years: 5,
     // TODO: confirm with René
-    projects: 300,
+    projects: 10,
   },
 } as const

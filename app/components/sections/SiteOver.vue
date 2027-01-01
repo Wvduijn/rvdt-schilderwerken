@@ -40,14 +40,13 @@ useGsapContext(root, ({ gsap, mm }) => {
         <p class="eyebrow over__eyebrow">Over René</p>
         <h2 id="over-title" class="over__title">Wie de offerte maakt, schildert ook.</h2>
         <p>
-          Ik ben René van der Tuijn, geboren en getogen in Katwijk. Het vak heb ik geleerd bij een oude
-          schildersbaas in de Rijnsburgerweg, waar ik eerst twee jaar alleen mocht schuren en afplakken.
-          Daar leerde ik dat goed schilderwerk vooral voorwerk is.
+          Ik ben René van der Tuijn, geboren en getogen in Katwijk. Het vak heb ik geleerd bij mijn oom
+          Co van der Tuijn. Daar leerde ik dat goed schilderwerk vooral voorwerk is.
         </p>
         <p>
-          Sinds 2006 werk ik voor mezelf. Bewust alleen: wie bij u de offerte maakt, staat er ook met de
+          Sinds 2026 werk ik voor mezelf. Bewust alleen: wie bij u de offerte maakt, staat er ook met de
           kwast. Geen ploeg die u nooit eerder zag, geen verrassingen op de rekening. Ik werk vooral in
-          Katwijk en de dorpen eromheen, vaak voor mensen die me via de buren kennen.
+          Katwijk en de dorpen eromheen, vaak voor mensen die mij via de buren kennen.
         </p>
         <p>
           Mijn specialiteit is renovlies. Veel oudere huizen hier hebben scheurende plafonds en wanden

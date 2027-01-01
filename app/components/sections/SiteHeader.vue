@@ -267,7 +267,7 @@ defineExpose({ el: header })
   align-items: center;
   min-height: 44px;
   font-size: 0.875rem;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--h-muted);
   transition: color 0.3s ease;
 }
@@ -288,7 +288,7 @@ defineExpose({ el: header })
   min-width: 44px;
   justify-content: center;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--h-fg);
 }

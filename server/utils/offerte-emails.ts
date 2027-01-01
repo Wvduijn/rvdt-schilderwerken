@@ -231,7 +231,7 @@ export function offerteConfirmation(d: OfferteData, siteUrl: string) {
       ['Ik bel u op', esc(phoneDisplay(d.telefoon))],
     ]),
     p(
-      "Wilt u nog iets toevoegen, of foto's van het werk sturen? Beantwoord deze e-mail gewoon.",
+      "Wil je nog iets toevoegen, of foto's van het werk sturen? Beantwoord deze e-mail gewoon.",
       'margin:28px 0 0;',
     ),
     buttons(button(site.phone.href, `Bel René · ${site.phone.display}`)),
@@ -252,7 +252,7 @@ export function offerteConfirmation(d: OfferteData, siteUrl: string) {
     `Periode: ${periodeLabels[d.periode]}`,
     `Ik bel u op: ${phoneDisplay(d.telefoon)}`,
     '',
-    "Wilt u nog iets toevoegen, of foto's sturen? Beantwoord deze e-mail gewoon.",
+    "Wil je nog iets toevoegen, of foto's sturen? Beantwoord deze e-mail gewoon.",
     `Liever direct bellen: ${site.phone.display}`,
     '',
     'Met vriendelijke groet,',

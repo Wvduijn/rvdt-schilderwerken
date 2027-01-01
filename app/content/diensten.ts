@@ -32,13 +32,6 @@ export const diensten: Dienst[] = [
     swatch: 'surface-swatch-dust',
   },
   {
-    id: 'houtrot',
-    title: 'Houtrot herstellen',
-    description:
-      'Rot hout eruit, aanvullen met tweecomponentenvuller of een nieuw stuk hout, en daarna weer dicht in de verf.',
-    swatch: 'surface-swatch-sand',
-  },
-  {
     id: 'sauswerk',
     title: 'Sauswerk en wandafwerking',
     description:

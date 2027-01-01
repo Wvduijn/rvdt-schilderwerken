@@ -4,7 +4,6 @@ export const dienstIds = [
   'renovlies',
   'buitenschilderwerk',
   'binnenschilderwerk',
-  'houtrot',
   'sauswerk',
   'behang',
 ] as const
@@ -14,7 +13,6 @@ export const dienstLabels: Record<(typeof dienstIds)[number], string> = {
   renovlies: 'Renovlies behangen',
   buitenschilderwerk: 'Buitenschilderwerk',
   binnenschilderwerk: 'Binnenschilderwerk',
-  houtrot: 'Houtrot herstellen',
   sauswerk: 'Sauswerk en wandafwerking',
   behang: 'Behang en beglazing',
 }

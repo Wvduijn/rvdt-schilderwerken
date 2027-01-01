@@ -43,6 +43,7 @@ const trust = ref<HTMLElement | null>(null)
 const actions = ref<HTMLElement | null>(null)
 const chip = ref<HTMLElement | null>(null)
 const closing = ref<HTMLElement | null>(null)
+const closingLogo = ref<HTMLElement | null>(null)
 const fade = ref<HTMLElement | null>(null)
 const cue = ref<HTMLElement | null>(null)
 const isStatic = ref(false)
@@ -126,10 +127,16 @@ function buildPhases(tl: gsap.core.Timeline) {
   // The bottom edge melts into the page colour, so the next section doesn't start on a hard cut
   tl.fromTo(fade.value, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 'platina')
 
-  // Platina — the frame is now the page colour; the closing line resolves on it
+  // Platina — the frame is now the page colour; the logo and closing line resolve on it
   if (closing.value) {
     const split = SplitText.create(closing.value, { type: 'lines', mask: 'lines', linesClass: 'hero-closing-line' })
-    tl.set(closing.value, { autoAlpha: 1 }, 'platina')
+    tl.fromTo(
+      closingLogo.value,
+      { autoAlpha: 0, y: 24 },
+      { autoAlpha: 1, y: 0, duration: 0.07, ease: ease.reveal },
+      'platina',
+    )
+      .set(closing.value, { autoAlpha: 1 }, 'platina')
       .from(split.lines, { yPercent: 110, duration: 0.08, stagger: 0.02, ease: ease.reveal }, 'platina+=0.01')
   }
 }
@@ -193,6 +200,9 @@ onMounted(() => {
       <div ref="fade" class="hero__fade" aria-hidden="true" />
 
       <div v-if="!isStatic" class="hero__closing" aria-hidden="true">
+        <div ref="closingLogo" class="hero__closing-logo">
+          <UiLogoMark variant="mark" title="" />
+        </div>
         <p ref="closing" class="hero__closing-text">{{ site.tagline }}</p>
       </div>
 
@@ -204,7 +214,10 @@ onMounted(() => {
 
     <!-- Static / reduced-motion: the closing line as the next block -->
     <div v-if="isStatic" class="hero__static-closing">
-      <p class="hero__closing hero__closing--static container-site">{{ site.tagline }}</p>
+      <div class="hero__closing hero__closing--static container-site">
+        <UiLogoMark variant="mark" title="" class="hero__closing-logo" />
+        <p>{{ site.tagline }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -303,8 +316,10 @@ onMounted(() => {
 .hero__closing {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 0 16px;
   text-align: center;
   font-family: var(--font-heading);
@@ -319,6 +334,17 @@ onMounted(() => {
   max-width: 14ch;
   visibility: hidden;
 }
+.hero__closing-logo {
+  /* also bounded by height, so logo and line fit on short screens */
+  --logo-w: min(clamp(200px, 22vw, 320px), 40vh);
+  width: var(--logo-w);
+  /* the artwork is square with 26% air above and below the lettering: trim it, keep a real gap */
+  margin-top: calc(var(--logo-w) * -0.26);
+  margin-bottom: calc(var(--logo-w) * -0.26 + clamp(24px, 4vh, 40px));
+}
+div.hero__closing-logo {
+  visibility: hidden;
+}
 .hero__static-closing {
   background: var(--color-surface-deep);
   padding-block: 96px;
@@ -326,6 +352,15 @@ onMounted(() => {
 .hero__closing--static {
   position: static;
   color: var(--color-text-inverse);
+}
+.hero__closing--static p {
+  max-width: 14ch;
+  /* room for the descenders: the gradient only paints inside the box */
+  padding-bottom: 0.16em;
+  background: linear-gradient(100deg, var(--color-text-inverse) 25%, var(--color-accent-inverse) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .hero__cue {
   position: absolute;
@@ -373,6 +408,16 @@ onMounted(() => {
     display: none;
   }
 }
+/* Landscape phones: the stage is taller than the screen, so centre on what is visible
+   between the header and the call bar */
+@media (max-height: 480px) {
+  .hero__closing:not(.hero__closing--static) {
+    bottom: auto;
+    height: 100svh;
+    padding-top: var(--header-h);
+    padding-bottom: 72px;
+  }
+}
 </style>
 
 <style>
@@ -394,5 +439,15 @@ onMounted(() => {
 .hero-closing-line {
   padding-bottom: 0.16em;
   margin-bottom: -0.16em;
+  /* Per line, because SplitText moves the lines separately. The accent is deepened to stay
+     readable (3:1 for large text) on the light lacquer */
+  background: linear-gradient(
+    100deg,
+    var(--color-text-body) 20%,
+    color-mix(in srgb, var(--color-accent-hover) 78%, var(--color-text-body)) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 </style>

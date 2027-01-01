@@ -50,10 +50,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Set via NUXT_MAIL_* env vars on the host
     mailApiKey: '',
-    mailFrom: 'website@rtschilderwerken.nl',
-    mailTo: 'info@rtschilderwerken.nl',
+    mailFrom: 'website@rvdtuijn-schilderwerken.nl',
+    mailTo: 'contact@rvdtuijn-schilderwerken.nl',
     public: {
-      siteUrl: 'https://rtschilderwerken.nl',
+      siteUrl: 'https://rvdtuijn-schilderwerken.nl',
       indexable,
     },
   },
